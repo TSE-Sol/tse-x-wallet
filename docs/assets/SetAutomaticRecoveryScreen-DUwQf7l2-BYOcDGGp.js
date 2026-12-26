@@ -1,0 +1,14 @@
+import{o}from"./rolldown-runtime-CeLK2vOq.js";import{n,t}from"./jsx-runtime-ClzDbNfR.js";import{t as u}from"./ExclamationTriangleIcon-ZiQRxogg.js";import{t as i}from"./LockClosedIcon-BQYJ4D2Z.js";import{C,W as e,a,j as c,y}from"./user-D5xiIl3N-COFECobQ.js";import{d,r,t as f}from"./ModalHeader-DKqCtraU-CoZMdfrs.js";import{s}from"./Loader-UAZqxsnw-BeODusvQ.js";import{t as m}from"./Subtitle-CV-2yKE4-BgDiB5xU.js";import{t as h}from"./Title-BnzYV3Is-B0QdYA6c.js";import{t as g}from"./useActiveWallet-UafisdPg-B97DEfEc.js";var _=t(),v=o(n(),1),l=s.div`
+  && {
+    border-width: 4px;
+  }
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 1rem;
+  aspect-ratio: 1;
+  border-style: solid;
+  border-color: ${o=>o.$color??`var(--privy-color-accent)`};
+  border-radius: 50%;
+`,b={component:()=>{let{user:o}=C(),{client:n,walletProxy:t,refreshSessionAndUser:s,closePrivyModal:b}=c(),x=y(),{entropyId:S,entropyIdVerifier:p}=x.data?.recoverWallet??{},[w,T]=v.useState(!1),[E,D]=v.useState(null),[O,k]=v.useState(null);function A(){if(!w){if(O)return x.data?.setWalletPassword?.onFailure(O),void b();if(!E)return x.data?.setWalletPassword?.onFailure(Error(`User exited set recovery flow`)),void b()}}return x.onUserCloseViaDialogOrKeybindRef.current=A,_.jsxs(_.Fragment,O?{children:[_.jsx(f,{onClose:A},`header`),_.jsx(l,{$color:`var(--privy-color-error)`,style:{alignSelf:`center`},children:_.jsx(u,{height:38,width:38,stroke:`var(--privy-color-error)`})}),_.jsx(h,{style:{marginTop:`0.5rem`},children:`Something went wrong`}),_.jsx(g,{style:{minHeight:`2rem`}}),_.jsx(d,{onClick:()=>k(null),children:`Try again`}),_.jsx(r,{})]}:{children:[_.jsx(f,{onClose:A},`header`),_.jsx(i,{style:{width:`3rem`,height:`3rem`,alignSelf:`center`}}),_.jsx(h,{style:{marginTop:`0.5rem`},children:`Automatically secure your account`}),_.jsx(m,{style:{marginTop:`1rem`},children:`When you log into a new device, you’ll only need to authenticate to access your account. Never get logged out if you forget your password.`}),_.jsx(g,{style:{minHeight:`2rem`}}),_.jsx(d,{loading:w,disabled:!(!w&&!E),onClick:()=>async function(){T(!0);try{let u=await n.getAccessToken(),i=a(o,S);if(!u||!t||!i)return;if(!(await t.setRecovery({accessToken:u,entropyId:S,entropyIdVerifier:p,existingRecoveryMethod:i.recoveryMethod,recoveryMethod:`privy`})).entropyId)throw Error(`Unable to set recovery on wallet`);let C=await s();if(!C)throw Error(`Unable to set recovery on wallet`);let c=a(C,i.address);if(!c)throw Error(`Unabled to set recovery on wallet`);D(!!C),setTimeout((()=>{x.data?.setWalletPassword?.onSuccess(c),b()}),e)}catch(o){k(o)}finally{T(!1)}}(),children:E?`Success`:`Confirm`}),_.jsx(r,{})]})}};export{b as SetAutomaticRecoveryScreen,b as default};
