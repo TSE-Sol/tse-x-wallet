@@ -3,4 +3,4 @@
 export const PRIVY_APP_ID = 'cmxy4tt1p01f30ijrsm5ln22j';
 
 // Leave empty unless the Privy dashboard gave this page its own web client.
-export const PRIVY_CLIENT_ID = '';
+export const PRIVY_CLIENT_ID = 'client-WY6ggMGhVqq2WRc2FQNSkxUJWqYh2z7YuEyEfaGxpDCQ1';
