@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { usePrivy, useLoginWithEmail } from '@privy-io/react-auth';
+import { usePrivy, useLoginWithEmail, useUser } from '@privy-io/react-auth';
 import { useExportWallet } from '@privy-io/react-auth/solana';
 
 // The wallet the app asked for. It comes after the # in the address, which is never sent to a server.
@@ -15,6 +15,8 @@ export default function App() {
   const { ready, authenticated, user, logout } = usePrivy();
   const { sendCode, loginWithCode } = useLoginWithEmail();
   const { exportWallet } = useExportWallet();
+  const { refreshUser } = useUser();
+  const [checked, setChecked] = useState(false);
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [sentTo, setSentTo] = useState('');
@@ -28,11 +30,20 @@ export default function App() {
     return () => window.removeEventListener('pagehide', leave);
   }, [logout]);
 
-  // The built-in Solana wallets this email opens.
-  const wallets = (user?.linkedAccounts || [])
-    .filter((x) => x.type === 'wallet' && x.chainType === 'solana' && (x.walletClientType === 'privy' || x.walletClientType === 'privy-v2'))
-    .map((x) => x.address);
-  const mine = wallets.includes(address);
+  // After sign-in, read the account again from Privy, so the wallet list is the current one.
+  useEffect(() => {
+    if (!ready || !authenticated) { setChecked(false); return undefined; }
+    let live = true;
+    refreshUser().catch(() => {}).finally(() => { if (live) setChecked(true); });
+    return () => { live = false; };
+  }, [ready, authenticated]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Every wallet this sign-in holds. The asked wallet is found by its address alone: Privy itself
+  // refuses to show a key for a wallet that is not this person's built-in wallet.
+  const held = (user?.linkedAccounts || []).filter((x) => x.type === 'wallet' && typeof x.address === 'string');
+  const mine = held.some((x) => x.address === address);
+  const builtIn = held.filter((x) => x.walletClientType === 'privy' || x.walletClientType === 'privy-v2');
+  const signedInAs = user?.email?.address || '';
 
   const run = async (work, failed) => {
     setBusy(true);
@@ -78,10 +89,20 @@ export default function App() {
         )}
       </>
     );
+  } else if (!checked) {
+    body = <p>Checking your wallet…</p>;
   } else if (!mine) {
     body = (
       <>
-        <p className="bad">This email opens a different wallet, or none. Sign out and use the email you used in the TSE-X app.</p>
+        <p className="bad">
+          {builtIn.length === 0
+            ? 'This sign-in has no built-in wallet here.'
+            : 'This sign-in opens a different built-in wallet.'}
+          {' '}Sign out and use the email you used in the TSE-X app.
+        </p>
+        <p className="quiet">
+          Signed in as {signedInAs || 'no email'}. Wallets found: {held.length === 0 ? 'none' : held.map((x) => `${short(x.address)} (${x.chainType || 'unknown'}, ${x.walletClientType || 'unknown'})`).join(', ')}.
+        </p>
         <button className="main" disabled={busy} onClick={signOut}>Sign out</button>
       </>
     );
